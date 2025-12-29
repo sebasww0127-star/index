@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descargador de TikTok sin Marca de Agua</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #010101, #343a40);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            width: 95%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #69C9D0, #EE1D52, #69C9D0);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 3s ease-in-out infinite;
+        }
+        
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #adb5bd;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .input-section {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            width: 100%;
+        }
+        
+        .url-input {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .url-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px #69C9D0;
+        }
+        
+        .url-input::placeholder {
+            color: #adb5bd;
+        }
+        
+        .btn {
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .main-download-btn {
+            background: linear-gradient(90deg, #69C9D0, #EE1D52);
+            margin: 0 auto;
+            display: none;
+        }
+        
+        .download-btn {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+        
+        .new-btn {
+            background: linear-gradient(90deg, #6f42c1, #d63384);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+        
+        .result-section {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            display: none;
+            width: 100%;
+        }
+        
+        .video-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        
+        .video-preview {
+            width: 320px;
+            height: 320px;
+            border-radius: 15px;
+            background: #000;
+            object-fit: contain;
+        }
+        
+        .video-info {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .video-title {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: #69C9D0;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .video-author {
+            font-size: 1.1rem;
+            color: #adb5bd;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .video-desc {
+            font-size: 1rem;
+            color: #adb5bd;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+        
+        .file-name {
+            color: #69C9D0;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 5px solid #69C9D0;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: rgba(220, 53, 69, 0.2);
+            color: #f8d7da;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .success-message {
+            background: rgba(40, 167, 69, 0.2);
+            color: #d4edda;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #6c757d;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+        
+        .api-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: nowrap;
+        }
+        
+        .api-btn {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            flex: 1;
+            max-width: 120px;
+        }
+        
+        .api-btn.active {
+            background: linear-gradient(90deg, #69C9D0, #EE1D52);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: center;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .button-group .btn {
+            min-width: 0;
+            flex: 1;
+            font-size: 0.85rem;
+            padding: 10px 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 100%;
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .input-section, .result-section, header {
+                padding: 25px;
+            }
+            
+            .button-group {
+                flex-direction: row;
+                max-width: 350px;
+            }
+            
+            .video-preview {
+                width: 280px;
+                height: 500px;
+            }
+            
+            .api-selector {
+                gap: 6px;
+            }
+            
+            .api-btn {
+                font-size: 0.75rem;
+                padding: 6px 8px;
+                max-width: 90px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">📱</div>
+            <h1>Descargador de TikTok</h1>
+            
+        </header>
+        
+        <section class="input-section">
+            <h2>Pega la URL del video</h2>
+            <p><br></p>
+            
+            <div class="api-selector">
+                <button class="api-btn active" data-api="auto">Automático</button>
+                <button class="api-btn" data-api="tikwm">TikWM</button>
+                <button class="api-btn" data-api="tikdownloader">Downloader</button>
+                <button class="api-btn" data-api="snaptik">SnapTik</button>
+            </div>
+            
+            <input type="text" class="url-input" id="tiktokUrl" placeholder="" />
+            
+            <button class="btn main-download-btn" id="downloadBtn">
+                <span>Descargar Video</span>
+                <span>⬇️</span>
+            </button>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Procesando video, por favor espera...</p>
+            </div>
+            
+            <div class="error-message" id="errorMessage">
+                Error: No se pudo procesar el video. Verifica la URL e intenta nuevamente.
+            </div>
+            
+            <div class="success-message" id="successMessage">
+                ¡URL reconocida correctamente! Procesando video...
+            </div>
+        </section>
+        
+        <section class="result-section" id="resultSection">
+            <h2>✅ Video listo para descargar</h2>
+            
+            <div class="video-container">
+                <video controls class="video-preview" id="videoPreview" preload="metadata">
+                    Tu navegador no soporta la reproducción de videos.
+                </video>
+            </div>
+            
+            <div class="video-info">
+                <h3 class="video-title" id="videoTitle">Video de TikTok</h3>
+                <p class="video-author" id="videoAuthor">@usuario</p>
+                <p class="video-desc" id="videoDesc">Descripción del video...</p>
+                <p class="file-name" id="fileName"></p>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn download-btn" id="saveBtn">
+                    <span>📥 Descargar</span>
+                </button>
+                <button class="btn new-btn" id="newDownloadBtn">
+                    <span>🔄 Nuevo</span>
+                </button>
+            </div>
+        </section>
+        
+        <footer>
+            <p>© 2023 Descargador de TikTok - Todos los derechos reservados</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tiktokUrlInput = document.getElementById('tiktokUrl');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const loading = document.getElementById('loading');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            const resultSection = document.getElementById('resultSection');
+            const videoPreview = document.getElementById('videoPreview');
+            const videoTitle = document.getElementById('videoTitle');
+            const videoAuthor = document.getElementById('videoAuthor');
+            const videoDesc = document.getElementById('videoDesc');
+            const fileName = document.getElementById('fileName');
+            const saveBtn = document.getElementById('saveBtn');
+            const newDownloadBtn = document.getElementById('newDownloadBtn');
+            const apiButtons = document.querySelectorAll('.api-btn');
+            
+            let currentApi = 'auto';
+            let currentVideoUrl = '';
+            let currentVideoData = null;
+            
+            function toggleDownloadButton() {
+                const url = tiktokUrlInput.value.trim();
+                if (url && isValidTikTokUrl(url)) {
+                    downloadBtn.style.display = 'flex';
+                } else {
+                    downloadBtn.style.display = 'none';
+                }
+            }
+            
+            function clearVideoCache() {
+                if (videoPreview.src) {
+                    videoPreview.src = '';
+                    videoPreview.load();
+                }
+                currentVideoUrl = '';
+                currentVideoData = null;
+            }
+            
+            toggleDownloadButton();
+            
+            apiButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    apiButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentApi = this.dataset.api;
+                });
+            });
+            
+            function isValidTikTokUrl(url) {
+                const tiktokPatterns = [
+                    /https?:\/\/(www\.)?tiktok\.com\/.+\/video\/\d+/,
+                    /https?:\/\/(vt|vm)\.tiktok\.com\/\w+\//,
+                    /https?:\/\/(www\.)?tiktok\.com\/t\/\w+\//,
+                    /https?:\/\/(www\.)?tiktok\.com\/@.+\/video\/\d+/
+                ];
+                return tiktokPatterns.some(pattern => pattern.test(url));
+            }
+            
+            function extractUsername(url) {
+                const patterns = [
+                    /tiktok\.com\/@([^\/]+)/,
+                    /@([^\/\?]+)/,
+                    /tiktok\.com\/([^\/]+)\/video/
+                ];
+                
+                for (let pattern of patterns) {
+                    const match = url.match(pattern);
+                    if (match && match[1]) {
+                        return match[1].replace(/[^a-zA-Z0-9_]/g, '');
+                    }
+                }
+                
+                try {
+                    const urlObj = new URL(url);
+                    const pathParts = urlObj.pathname.split('/').filter(part => part);
+                    const lastPart = pathParts[pathParts.length - 1];
+                    
+                    return lastPart && lastPart.length > 5 ? lastPart.substring(0, 10) : 'tiktok_video';
+                } catch (e) {
+                    return 'tiktok_video';
+                }
+            }
+            
+            function generateFileName(author, title) {
+                // Asegurar que el autor empiece con @
+                let cleanAuthor = author.replace(/[^a-zA-Z0-9_]/g, '_');
+                if (!cleanAuthor.startsWith('@')) {
+                    cleanAuthor = '@' + cleanAuthor;
+                }
+                
+                // Limpiar el título
+                const cleanTitle = title.replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 30);
+                
+                // Generar número aleatorio de 3 dígitos (100-999)
+                const randomNum = Math.floor(Math.random() * 900) + 100; // 100 a 999
+                
+                // Si el título es genérico, usar timestamp con número aleatorio
+                if (cleanTitle.toLowerCase().includes('tiktok') || cleanTitle.length < 5) {
+                    return `${cleanAuthor}-${Date.now()}_${randomNum}.mp4`;
+                }
+                
+                // Usar formato @autor-titulo_numeroaleatorio.mp4
+                return `${cleanAuthor}-${cleanTitle}_${randomNum}.mp4`;
+            }
+            
+            function resetForm() {
+                tiktokUrlInput.value = '';
+                resultSection.style.display = 'none';
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+                clearVideoCache();
+                toggleDownloadButton();
+                tiktokUrlInput.focus();
+            }
+            
+            function reloadApp() {
+                // Recargar la página después de un breve retraso
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            }
+            
+            async function processVideo() {
+                const url = tiktokUrlInput.value.trim();
+                
+                if (!url) {
+                    showError('Por favor, ingresa una URL de TikTok');
+                    return;
+                }
+                
+                if (!isValidTikTokUrl(url)) {
+                    showError('La URL no parece ser de un video de TikTok válido');
+                    return;
+                }
+                
+                loading.style.display = 'block';
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'block';
+                downloadBtn.disabled = true;
+                
+                try {
+                    showSuccess('Conectando con el servicio...');
+                    
+                    const videoData = await fetchTikTokVideo(url);
+                    
+                    if (videoData && videoData.videoUrl) {
+                        currentVideoData = videoData;
+                        currentVideoUrl = videoData.videoUrl;
+                        
+                        const username = extractUsername(url);
+                        videoData.author = videoData.author || `@${username}`;
+                        videoData.fileName = generateFileName(videoData.author, videoData.title);
+                        
+                        displayResults(videoData);
+                        showSuccess('¡Video procesado correctamente!');
+                    } else {
+                        throw new Error('No se pudo obtener el video');
+                    }
+                    
+                } catch (error) {
+                    showError('Error: ' + error.message);
+                } finally {
+                    loading.style.display = 'none';
+                    downloadBtn.disabled = false;
+                }
+            }
+            
+            async function fetchTikTokVideo(url) {
+                const usernameFromUrl = extractUsername(url);
+                const timestamp = Date.now();
+                
+                if (currentApi !== 'auto') {
+                    const api = getApiConfig(currentApi);
+                    if (api) {
+                        try {
+                            const videoData = await tryApi(api, url, usernameFromUrl, timestamp);
+                            if (videoData) return videoData;
+                        } catch (error) {
+                            console.log(`API ${currentApi} falló:`, error);
+                        }
+                    }
+                }
+                
+                const apis = [
+                    {
+                        name: 'TikWM',
+                        url: 'https://www.tikwm.com/api/',
+                        method: 'POST',
+                        process: (data) => {
+                            if (data.code === 0 && data.data) {
+                                return {
+                                    videoUrl: data.data.play,
+                                    title: data.data.title || `Video de ${usernameFromUrl}`,
+                                    author: data.data.author?.unique_id || `@${usernameFromUrl}`,
+                                    description: data.data.title || 'Video descargado sin marca de agua'
+                                };
+                            }
+                            return null;
+                        }
+                    },
+                    {
+                        name: 'TikTokDownloader',
+                        url: `https://www.tiktokdownloader.org/api/`,
+                        method: 'POST',
+                        process: (data) => {
+                            if (data.video_url) {
+                                return {
+                                    videoUrl: data.video_url,
+                                    title: data.title || `Video de ${usernameFromUrl}`,
+                                    author: data.author || `@${usernameFromUrl}`,
+                                    description: data.description || 'Video descargado sin marca de agua'
+                                };
+                            }
+                            return null;
+                        }
+                    },
+                    {
+                        name: 'SnapTik',
+                        url: 'https://snaptik.app/action.php',
+                        method: 'POST',
+                        process: (data) => {
+                            if (data.url) {
+                                return {
+                                    videoUrl: data.url,
+                                    title: `Video de ${usernameFromUrl}`,
+                                    author: `@${usernameFromUrl}`,
+                                    description: 'Video descargado sin marca de agua'
+                                };
+                            }
+                            return null;
+                        }
+                    }
+                ];
+
+                for (let api of apis) {
+                    try {
+                        const videoData = await tryApi(api, url, usernameFromUrl, timestamp);
+                        if (videoData) {
+                            return videoData;
+                        }
+                    } catch (error) {
+                        continue;
+                    }
+                }
+                
+                throw new Error('Todas las APIs están ocupadas. Intenta más tarde.');
+            }
+            
+            function getApiConfig(apiName) {
+                const apis = {
+                    'tikwm': {
+                        name: 'TikWM',
+                        url: 'https://www.tikwm.com/api/',
+                        method: 'POST',
+                        process: (data, username) => {
+                            if (data.code === 0 && data.data) {
+                                return {
+                                    videoUrl: data.data.play,
+                                    title: data.data.title || `Video de ${username}`,
+                                    author: data.data.author?.unique_id || `@${username}`,
+                                    description: data.data.title || 'Video descargado sin marca de agua'
+                                };
+                            }
+                            return null;
+                        }
+                    },
+                    'tikdownloader': {
+                        name: 'TikTokDownloader',
+                        url: `https://www.tiktokdownloader.org/api/`,
+                        method: 'POST',
+                        process: (data, username) => {
+                            if (data.video_url) {
+                                return {
+                                    videoUrl: data.video_url,
+                                    title: data.title || `Video de ${username}`,
+                                    author: data.author || `@${username}`,
+                                    description: data.description || 'Video descargado sin marca de agua'
+                                };
+                            }
+                            return null;
+                        }
+                    },
+                    'snaptik': {
+                        name: 'SnapTik',
+                        url: 'https://snaptik.app/action.php',
+                        method: 'POST',
+                        process: (data, username) => {
+                            if (data.url) {
+                                return {
+                                    videoUrl: data.url,
+                                    title: `Video de ${username}`,
+                                    author: `@${username}`,
+                                    description: 'Video descargado sin marca de agua'
+                                };
+                            }
+                            return null;
+                        }
+                    }
+                };
+                
+                return apis[apiName];
+            }
+            
+            async function tryApi(api, url, username, timestamp) {
+                let response;
+                const cacheBuster = timestamp ? `&_=${timestamp}` : `&_=${Date.now()}`;
+                
+                if (api.method === 'POST') {
+                    const formData = new FormData();
+                    formData.append('url', url);
+                    response = await fetch(api.url, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'Accept': 'application/json',
+                        },
+                        mode: 'cors'
+                    });
+                } else {
+                    response = await fetch(api.url + `?url=${encodeURIComponent(url)}${cacheBuster}`, {
+                        headers: {
+                            'Accept': 'application/json',
+                        },
+                        mode: 'cors'
+                    });
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                return api.process(data, username);
+            }
+            
+            async function downloadVideo() {
+                if (!currentVideoUrl || !currentVideoData) {
+                    showError('No hay video para descargar');
+                    return;
+                }
+                
+                try {
+                    showSuccess('Iniciando descarga...');
+                    
+                    const downloadUrl = currentVideoUrl + (currentVideoUrl.includes('?') ? '&' : '?') + `_=${Date.now()}`;
+                    
+                    const response = await fetch(downloadUrl, {
+                        mode: 'cors',
+                        cache: 'no-cache'
+                    });
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = currentVideoData.fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    
+                    setTimeout(() => URL.revokeObjectURL(url), 100);
+                    
+                    showSuccess(`Descargado: ${currentVideoData.fileName}`);
+                    
+                    // Recargar la aplicación después de descargar
+                    reloadApp();
+                    
+                } catch (error) {
+                    showError('Error en la descarga: ' + error.message);
+                }
+            }
+            
+            function displayResults(data) {
+                videoTitle.textContent = data.title;
+                videoAuthor.textContent = data.author;
+                videoDesc.textContent = data.description;
+                fileName.textContent = `Archivo: ${data.fileName}`;
+                
+                videoPreview.src = data.videoUrl;
+                videoPreview.preload = 'metadata';
+                
+                videoPreview.onloadeddata = function() {
+                    console.log('Video cargado correctamente');
+                };
+                
+                videoPreview.onerror = function() {
+                    console.error('Error cargando el video');
+                    showError('Error al cargar el video. Intenta con otro enlace.');
+                };
+                
+                resultSection.style.display = 'block';
+                
+                setTimeout(() => {
+                    resultSection.scrollIntoView({ behavior: 'smooth' });
+                }, 500);
+            }
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+            }
+            
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+            }
+            
+            downloadBtn.addEventListener('click', processVideo);
+            saveBtn.addEventListener('click', downloadVideo);
+            
+            newDownloadBtn.addEventListener('click', function() {
+                clearVideoCache();
+                resetForm();
+            });
+            
+            tiktokUrlInput.addEventListener('input', function() {
+                toggleDownloadButton();
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+            });
+            
+            tiktokUrlInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && tiktokUrlInput.value.trim()) {
+                    processVideo();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
